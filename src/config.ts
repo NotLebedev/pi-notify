@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { getAgentDir } from "@earendil-works/pi-coding-agent";
 
 export interface NotifyConfig {
   enabled?: boolean;
@@ -19,16 +21,26 @@ const defaults: Required<Pick<NotifyConfig, "enabled" | "native" | "telegram" | 
   events: { agent_settled: true, input_needed: true, permission_request: false, mcp_server_error: false },
 };
 
-export async function loadConfig(cwd: string): Promise<NotifyConfig> {
+async function readConfig(): Promise<NotifyConfig> {
+  let raw: NotifyConfig = {};
   try {
-    const raw = JSON.parse(await readFile(`${cwd}/.pi/agent/pi-notify.json`, "utf8"));
-    return {
-      ...defaults, ...raw,
-      native: { ...defaults.native, ...raw.native },
-      telegram: { ...defaults.telegram, ...raw.telegram },
-      events: { ...defaults.events, ...raw.events },
-    };
-  } catch {
-    return defaults;
+    raw = JSON.parse(await readFile(join(getAgentDir(), "pi-notify.json"), "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+      console.warn("pi-notify: malformed config; using defaults.");
+    }
   }
+
+  return {
+    ...defaults, ...raw,
+    native: { ...defaults.native, ...raw.native },
+    telegram: { ...defaults.telegram, ...raw.telegram },
+    events: { ...defaults.events, ...raw.events },
+  };
+}
+
+let configPromise: Promise<NotifyConfig> | undefined;
+
+export function loadConfig(): Promise<NotifyConfig> {
+  return (configPromise ??= readConfig());
 }

@@ -9,6 +9,16 @@ const questionTools = new Set(["ask_user_question", "ask_user", "question"]);
 export default function (pi: ExtensionAPI) {
   const send = async (ctx: any, body: string) => dispatch(await loadConfig(), { title: sessionTitle(ctx), body });
 
+  pi.registerTool({
+    name: "pi_notify",
+    label: "Send Pi notification",
+    description: "Send a notification with some message attached to user.",
+    parameters: Type.Object({ message: Type.String({ description: "Notification message" }) }),
+    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+      await send(ctx, params.message);
+      return { content: [{ type: "text", text: "Notification sent." }], details: {} };
+    },
+  });
   pi.on("agent_settled", async (_event, ctx) => {
     if ((await loadConfig()).events?.agent_settled !== false) await send(ctx, "Ready for input");
   });

@@ -1,0 +1,27 @@
+{
+  "name": "pi-notify",
+  "version": "0.1.0",
+  "description": "Native and Telegram notifications for the Pi coding agent",
+  "keywords": ["pi-package", "pi-extension", "notifications"],
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": ["src", "README.md", "package.json"],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "pi": {
+    "extensions": ["./src/extension.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@types/node": "22.19.19",
+    "typescript": "^5.9.3"
+  }
+}
